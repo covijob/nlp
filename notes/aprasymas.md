@@ -124,16 +124,16 @@ Kiekvienas dirba savo failuose. Pirmiausia Mangirdas paruošia repozitoriją ir 
 
 **Mangirdas: pagrindas, 1 etapas, svetainė**
 
-- [ ] Repozitorija, `requirements.txt`, duomenų formatas, tuščios funkcijos visiems failams
-- [ ] `fragmentai_sample.jsonl`
-- [ ] Visas 1 etapas: `parse.py` ir pilnas `fragmentai.jsonl`
+- [x] Repozitorija, `requirements.txt`, duomenų formatas, tuščios funkcijos visiems failams
+- [x] `fragmentai_sample.jsonl`
+- [x] Visas 1 etapas: `parse.py` ir pilnas `fragmentai.jsonl`
 - [ ] Django svetainė (3 puslapiai) ir visų modulių prijungimas prie jos
 
 **Narys 2: teksto apdorojimas ir raktas**
 
-- [ ] 2 etapas: lematizavimas, pavardžių, frakcijų ir institucijų žodynai (`enrich.py`)
-- [ ] Rakto ištraukimas iš frazės: `istraukti_rakta(fraze)`
-- [ ] 3 etapas: triukšmo taisyklės (`noise.py`)
+- [x] 2 etapas: lematizavimas, pavardžių, frakcijų ir institucijų žodynai (`enrich.py`)
+- [x] Rakto ištraukimas iš frazės: `istraukti_rakta(fraze)`
+- [x] 3 etapas: triukšmo taisyklės (`noise.py`)
 
 **Narys 3: vektoriai ir paieška**
 

@@ -1,2 +1,6 @@
-/data/
+/data/*
+!/data/fragmentai_sample.jsonl
 /models/
+.venv/
+__pycache__/
+/web/db.sqlite3
