@@ -20,7 +20,7 @@ _be_triuksmo = None
 _modeliai = {}
 _enrich = None
 _uzraktas = threading.RLock()
-_busena = None
+_busenos = {}
 
 
 def gpu_yra():
@@ -80,30 +80,32 @@ def istraukti_rakta(fraze):
     return modulis.istraukti_rakta(fraze) if modulis else None
 
 
-def numatytas_irenginys():
-    return "cuda" if gpu_yra() else "cpu"
-
-
-def pakrauti():
-    global _busena
-    _busena = "kraunamas"
+def pakrauti(irenginys):
     pradzia = time.perf_counter()
     duomenys_be_triuksmo()
     rakto_modulis()
-    irenginys = numatytas_irenginys()
     m = modelis(irenginys)
     if m:
         ieskoti_frazes("Seimo posėdis", "bge", irenginys, True)
     trukme = round(time.perf_counter() - pradzia, 1)
-    _busena = f"įkeltas ({irenginys.upper()}, {trukme} s)" if m else "nepavyko įkelti"
+    _busenos[irenginys] = f"įkeltas per {trukme} s" if m else "nepavyko įkelti"
 
 
-def pakrauti_fone():
-    threading.Thread(target=pakrauti, daemon=True).start()
+def pakrauti_fone(irenginys):
+    if irenginys in _busenos:
+        return
+    _busenos[irenginys] = "kraunamas…"
+    threading.Thread(target=pakrauti, args=(irenginys,), daemon=True).start()
 
 
-def busena():
-    return _busena
+def busena(irenginys):
+    if irenginys in _busenos:
+        return _busenos[irenginys]
+    return "įkeltas" if _modeliai.get(irenginys) else "neįkeltas"
+
+
+def kraunama():
+    return any(b.startswith("kraunamas") for b in _busenos.values())
 
 
 def rakto_aprasymas(raktas):

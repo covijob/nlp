@@ -88,6 +88,10 @@ def tyrimas(request):
         irenginiai.insert(0, ("cuda", "GPU"))
     rinkinys = pasirinktas_rinkinys(request.GET.get("rinkinys"))
     klaida = None
+    if request.method == "POST" and request.POST.get("veiksmas") == "ikelti":
+        if request.POST.get("irenginys") in dict(irenginiai):
+            paslauga.pakrauti_fone(request.POST["irenginys"])
+        return redirect(request.get_full_path())
     if request.method == "POST":
         pasirinktos = list(Fraze.objects.filter(id__in=request.POST.getlist("frazes")))
         metodas = request.POST.get("metodas")
@@ -119,7 +123,8 @@ def tyrimas(request):
             "rinkinys": rinkinys,
             "metodai": METODAI,
             "irenginiai": irenginiai,
-            "busena": paslauga.busena(),
+            "modeliai": [(r, p, paslauga.busena(r)) for r, p in irenginiai],
+            "kraunama": paslauga.kraunama(),
             "klaida": klaida,
         },
     )

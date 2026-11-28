@@ -2,7 +2,18 @@
 {% block turinys %}
 <h1>Tyrimas</h1>
 {% if klaida %}<p class="klaida">{{ klaida }}</p>{% endif %}
-{% if busena %}<p class="meta">Modelis: {{ busena }}</p>{% endif %}
+<h3>Modelis</h3>
+{% for reiksme, pavadinimas, busena in modeliai %}
+<form method="post" class="modelis">
+    {% csrf_token %}
+    <input type="hidden" name="veiksmas" value="ikelti">
+    <input type="hidden" name="irenginys" value="{{ reiksme }}">
+    {{ pavadinimas }}: <b>{{ busena }}</b>
+    {% if busena == "neįkeltas" %}<button type="submit">Įkelti</button>{% endif %}
+</form>
+{% endfor %}
+<p class="meta">Jei modelio neįkelsi, jis bus įkeltas per pirmą tyrimą.</p>
+{% if kraunama %}<script>setTimeout(() => location.reload(), 3000)</script>{% endif %}
 <form method="get">
     <h3>Rinkinys</h3>
     <select name="rinkinys" onchange="this.form.submit()">
