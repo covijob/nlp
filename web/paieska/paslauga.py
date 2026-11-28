@@ -16,7 +16,6 @@ MENESIAI = ["sausis", "vasaris", "kovas", "balandis", "gegužė", "birželis", "
 
 _fragmentai = None
 _vektoriai = None
-_be_triuksmo = None
 _modeliai = {}
 _enrich = None
 _uzraktas = threading.RLock()
@@ -51,18 +50,6 @@ def _duomenys():
     return _fragmentai, _vektoriai
 
 
-def duomenys_be_triuksmo():
-    global _be_triuksmo
-    if _be_triuksmo is None:
-        fragmentai, vektoriai = duomenys()
-        indeksai = [i for i, f in enumerate(fragmentai) if not f.get("triuksmas")]
-        _be_triuksmo = (
-            [fragmentai[i] for i in indeksai],
-            vektoriai[indeksai] if vektoriai is not None else None,
-        )
-    return _be_triuksmo
-
-
 def rakto_modulis():
     global _enrich
     with _uzraktas:
@@ -82,11 +69,11 @@ def istraukti_rakta(fraze):
 
 def pakrauti(irenginys):
     pradzia = time.perf_counter()
-    duomenys_be_triuksmo()
+    duomenys()
     rakto_modulis()
     m = modelis(irenginys)
     if m:
-        ieskoti_frazes("Seimo posėdis", "bge", irenginys, True)
+        ieskoti_frazes("Seimo posėdis", "raktas_bge", irenginys, True)
     trukme = round(time.perf_counter() - pradzia, 1)
     _busenos[irenginys] = f"įkeltas per {trukme} s" if m else "nepavyko įkelti"
 
@@ -133,13 +120,30 @@ def modelis(irenginys):
     return _modeliai[irenginys]
 
 
+def rakto_pastaba(metodas, raktas, kandidatu, is_viso):
+    if metodas != "raktas_bge":
+        return None
+    if not raktas:
+        return "Frazėje rakto nerasta, ieškota tik pagal prasmę."
+    if kandidatu == is_viso:
+        return "Pagal raktą fragmentų nerasta, raktas nepritaikytas, ieškota tarp visų."
+    return None
+
+
 def ieskoti_frazes(fraze, metodas, irenginys, be_triuksmo):
-    fragmentai, vektoriai = duomenys_be_triuksmo() if be_triuksmo else duomenys()
+    fragmentai, vektoriai = duomenys()
+    indeksai, raktas, _ = search.atrinkti_fragmentus(fraze, metodas, fragmentai, be_triuksmo)
+    if metodas == "bge":
+        raktas = istraukti_rakta(fraze)
+    pastaba = rakto_pastaba(metodas, raktas, len(indeksai), len(fragmentai))
     m = modelis(irenginys) if vektoriai is not None else None
     if vektoriai is None or m is None:
+        atrinkti = [fragmentai[i] for i in indeksai]
+        rasti = random.sample(atrinkti, min(GRAFIKO_K, len(atrinkti)))
         pastaba = "Nėra vektorių arba modelio, rodomi atsitiktiniai fragmentai."
-        return random.sample(fragmentai, min(GRAFIKO_K, len(fragmentai))), pastaba
-    return search.ieskoti(fraze, metodas, GRAFIKO_K, fragmentai, vektoriai, m), None
+    else:
+        rasti = search.ieskoti(fraze, metodas, GRAFIKO_K, fragmentai, vektoriai, m, be_triuksmo)
+    return rasti, pastaba, raktas, len(indeksai), len(fragmentai)
 
 
 def vykdyti(frazes, metodas, irenginys, be_triuksmo=False):
@@ -147,11 +151,13 @@ def vykdyti(frazes, metodas, irenginys, be_triuksmo=False):
     pradzia = time.perf_counter()
     for fraze in frazes:
         frazes_pradzia = time.perf_counter()
-        rasti, pastaba = ieskoti_frazes(fraze, metodas, irenginys, be_triuksmo)
+        rasti, pastaba, raktas, kandidatu, is_viso = ieskoti_frazes(fraze, metodas, irenginys, be_triuksmo)
         rezultatai.append(
             {
                 "fraze": fraze,
-                "raktas": istraukti_rakta(fraze),
+                "raktas": raktas,
+                "kandidatu": kandidatu,
+                "is_viso": is_viso,
                 "trukme": round(time.perf_counter() - frazes_pradzia, 3),
                 "pastaba": pastaba,
                 "menesiai": dict(Counter(f["data"][:7] for f in rasti if f["data"])),
