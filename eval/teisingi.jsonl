@@ -1,20 +1,30 @@
-{"frazes_id": 1, "fragmentai": [19]}
-{"frazes_id": 2, "fragmentai": [20]}
-{"frazes_id": 3, "fragmentai": [17]}
-{"frazes_id": 4, "fragmentai": [23]}
-{"frazes_id": 5, "fragmentai": [25, 31]}
-{"frazes_id": 6, "fragmentai": [26]}
-{"frazes_id": 7, "fragmentai": [28]}
-{"frazes_id": 8, "fragmentai": [23]}
-{"frazes_id": 9, "fragmentai": [23]}
-{"frazes_id": 10, "fragmentai": [35]}
-{"frazes_id": 11, "fragmentai": [37]}
-{"frazes_id": 12, "fragmentai": [37]}
-{"frazes_id": 13, "fragmentai": [37]}
-{"frazes_id": 14, "fragmentai": [37]}
-{"frazes_id": 15, "fragmentai": [37]}
-{"frazes_id": 16, "fragmentai": [40]}
-{"frazes_id": 17, "fragmentai": [42]}
-{"frazes_id": 18, "fragmentai": [22]}
-{"frazes_id": 19, "fragmentai": [21]}
-{"frazes_id": 20, "fragmentai": [45]}
+{"frazes_id": 1, "fragmentai": [37, 47, 48, 50, 51, 56, 57, 59, 60]}
+{"frazes_id": 2, "fragmentai": [80, 82, 83, 85, 86, 88, 91]}
+{"frazes_id": 3, "fragmentai": [298, 300, 301, 303, 305, 399, 401, 402, 404, 405, 407, 410, 412, 414]}
+{"frazes_id": 4, "fragmentai": [179, 180, 182, 184, 185, 190, 192, 235, 236, 238, 404, 405]}
+{"frazes_id": 5, "fragmentai": [218, 219, 488, 490, 508, 510, 514, 518, 524, 526, 581, 641, 643, 649]}
+{"frazes_id": 6, "fragmentai": [336, 338, 339, 341, 342, 356, 359, 360, 362, 364]}
+{"frazes_id": 7, "fragmentai": [374, 376, 377, 379, 380, 382, 383, 385, 386, 388, 389, 391, 393, 395]}
+{"frazes_id": 8, "fragmentai": [565, 679, 687, 691, 693, 695, 703, 707]}
+{"frazes_id": 9, "fragmentai": [105, 107, 108, 110, 111, 113, 114, 116, 117, 122, 123, 125, 127, 128, 130, 132, 138]}
+{"frazes_id": 10, "fragmentai": [140, 142, 145, 152, 153, 156, 159, 307, 312, 315, 318, 321, 324, 326]}
+{"frazes_id": 11, "fragmentai": [263, 267, 273, 508, 510, 526]}
+{"frazes_id": 12, "fragmentai": [585, 589, 603, 609, 611, 615]}
+{"frazes_id": 13, "fragmentai": [581, 583, 593, 597, 599]}
+{"frazes_id": 14, "fragmentai": [37, 48, 51, 57, 60]}
+{"frazes_id": 15, "fragmentai": [82]}
+{"frazes_id": 16, "fragmentai": [192, 399, 402, 405, 410]}
+{"frazes_id": 17, "fragmentai": [182, 184, 404]}
+{"frazes_id": 18, "fragmentai": [510]}
+{"frazes_id": 19, "fragmentai": [336, 339, 342, 360]}
+{"frazes_id": 20, "fragmentai": [388]}
+{"frazes_id": 21, "fragmentai": [687, 691, 703]}
+{"frazes_id": 22, "fragmentai": [105, 108, 111, 114, 117, 123, 128]}
+{"frazes_id": 23, "fragmentai": [130]}
+{"frazes_id": 24, "fragmentai": [307, 312, 315, 318, 321, 324]}
+{"frazes_id": 25, "fragmentai": [263, 273]}
+{"frazes_id": 26, "fragmentai": [585, 609]}
+{"frazes_id": 27, "fragmentai": [581, 593]}
+{"frazes_id": 28, "fragmentai": [508, 563, 581, 641, 653]}
+{"frazes_id": 29, "fragmentai": [514]}
+{"frazes_id": 30, "fragmentai": [591, 649]}

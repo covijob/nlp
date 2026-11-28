@@ -1,20 +1,30 @@
-{"id": 1, "fraze": "Kas pasiūlė padidinti komiteto narių skaičių nuo 14 iki 15?"}
-{"id": 2, "fraze": "Kiek Seimo narių balsavo už Seimo statuto pakeitimą?"}
-{"id": 3, "fraze": "Kokią didžiausią narių kvotą M. Maldeikis siūlė nustatyti komitetams?"}
-{"id": 4, "fraze": "Kokį parlamentarą O. Leiputė pasiūlė įrašyti į Antikorupcijos komisiją vietoj T. Tomilino?"}
-{"id": 5, "fraze": "Kodėl A. Širinskienė kritikavo S. Bucevičiaus įtraukimą į Antikorupcijos komisiją?"}
-{"id": 6, "fraze": "Kuo O. Leiputė pagrindė S. Bucevičiaus siūlymą įrašyti į komisiją?"}
-{"id": 7, "fraze": "Kaip, J. Razmos nuomone, pasikeistų valdančiųjų ir opozicijos santykis komisijoje?"}
-{"id": 8, "fraze": "Ką O. Leiputė pasiūlė išbraukti iš Energetikos ir darnios plėtros komisijos ir ką įrašyti vietoj jo?"}
-{"id": 9, "fraze": "Kiek narių turėtų sudaryti Peticijų komisiją pagal O. Leiputės pasiūlymą?"}
-{"id": 10, "fraze": "Ką A. Radvilavičius pranešė apie savo prašymą pasitraukti iš Antikorupcijos komisijos?"}
-{"id": 11, "fraze": "Koks yra pagrindinis Švietimo įstatymo projekto XVP-906 tikslas?"}
-{"id": 12, "fraze": "Kokią tvarką kiekviena mokykla turėtų pasirengti dėl išmaniųjų įrenginių naudojimo?"}
-{"id": 13, "fraze": "Kokius įrenginius apima siūlomas mokyklų naudojimosi įrenginiais tvarkos reglamentavimas?"}
-{"id": 14, "fraze": "Kada mokiniui siūloma skirti mokymosi pagalbą tais pačiais metais?"}
-{"id": 15, "fraze": "Kuriems ministrams siūloma pavesti nustatyti mokyklų reagavimo į narkotinių ir psichotropinių medžiagų vartojimą tvarką?"}
-{"id": 16, "fraze": "Kaip R. Popovienė paaiškino gimnazijų programų akreditavimo nuostatų pakeitimą?"}
-{"id": 17, "fraze": "Kodėl S. Kairys kritikavo skirtingų Švietimo įstatymo pakeitimų sujungimą į vieną projektą?"}
-{"id": 18, "fraze": "Kiek Seimo narių balsavo už Tabako kontrolės įstatymo pakeitimo projektą Nr. XVP-581?"}
-{"id": 19, "fraze": "Kokio projekto dalyvės lankėsi Seime ir stebėjo Seimo narių veiklą?"}
-{"id": 20, "fraze": "Kokios mokyklos mokinius A. Anušauskas pakvietė pasveikinti Seimo posėdyje?"}
+{"id": 1, "rusis": "be_rakto", "fraze": "Ar mokyklose reikėtų drausti mobiliuosius telefonus?", "raktas": null}
+{"id": 2, "rusis": "be_rakto", "fraze": "Kodėl atidedamas centralizuotas priėmimas į mokyklas ir darželius?", "raktas": null}
+{"id": 3, "rusis": "be_rakto", "fraze": "Griežtesnė baudžiamoji atsakomybė už kontrabandą meteorologiniais balionais", "raktas": null}
+{"id": 4, "rusis": "be_rakto", "fraze": "Ar kompensuos vežėjų nuostolius dėl uždarytos sienos su Baltarusija?", "raktas": null}
+{"id": 5, "rusis": "be_rakto", "fraze": "Pareigūnų ir statutinių darbuotojų atlyginimų didinimas kitų metų biudžete", "raktas": null}
+{"id": 6, "rusis": "be_rakto", "fraze": "Stipraus alkoholio akcizo didinimas", "raktas": null}
+{"id": 7, "rusis": "be_rakto", "fraze": "Papildomas bankų pelno apmokestinimas vietoj solidarumo įnašo", "raktas": null}
+{"id": 8, "rusis": "be_rakto", "fraze": "Sveikatos reforma, pacientų teisės ir kreipimasis į Konstitucinį Teismą", "raktas": null}
+{"id": 9, "rusis": "be_rakto", "fraze": "Ar jaunuoliams nuo 16 metų leisti balsuoti savivaldos rinkimuose?", "raktas": null}
+{"id": 10, "rusis": "be_rakto", "fraze": "Kelių fondo lėšos paprastam remontui ir kelių perdavimas savivaldybėms", "raktas": null}
+{"id": 11, "rusis": "be_rakto", "fraze": "Mokytojų ir dėstytojų atlyginimų augimas 7,65 proc. nuo sausio", "raktas": null}
+{"id": 12, "rusis": "be_rakto", "fraze": "Socialinio draudimo įmokų didinimas individualiai veiklai ir meno kūrėjams", "raktas": null}
+{"id": 13, "rusis": "be_rakto", "fraze": "Pensijų indeksavimas ir mažų pensijų skurdas", "raktas": null}
+{"id": 14, "rusis": "su_raktu", "fraze": "Popovienė apie mobiliųjų telefonų tvarką mokyklose", "raktas": {"kalbetojas": ["R. Popovienė"]}}
+{"id": 15, "rusis": "su_raktu", "fraze": "Kazlavickas apie centralizuoto priėmimo sistemos lėšas", "raktas": {"kalbetojas": ["L. Kazlavickas"]}}
+{"id": 16, "rusis": "su_raktu", "fraze": "Kondratovič apie kontrabandą meteorologiniais balionais", "raktas": {"kalbetojas": ["V. Kondratovič"]}}
+{"id": 17, "rusis": "su_raktu", "fraze": "Zuokas apie sienos uždarymą su Baltarusija ir Lietuvos vežėjus", "raktas": {"kalbetojas": ["A. Zuokas"]}}
+{"id": 18, "rusis": "su_raktu", "fraze": "Kasčiūnas apie biudžetą ir neįgyvendintus pažadus", "raktas": {"kalbetojas": ["L. Kasčiūnas"]}}
+{"id": 19, "rusis": "su_raktu", "fraze": "Girskienė apie alkoholio akcizą", "raktas": {"kalbetojas": ["L. Girskienė"]}}
+{"id": 20, "rusis": "su_raktu", "fraze": "Šimonytė apie bankų solidarumo įnašą", "raktas": {"kalbetojas": ["I. Šimonytė"]}}
+{"id": 21, "rusis": "su_raktu", "fraze": "Sejonienė apie sveikatos įstatymus ir Konstitucinį Teismą", "raktas": {"kalbetojas": ["J. Sejonienė"]}}
+{"id": 22, "rusis": "su_raktu", "fraze": "Martinaitis apie balsavimo teisę šešiolikmečiams", "raktas": {"kalbetojas": ["T. Martinaitis"]}}
+{"id": 23, "rusis": "su_raktu", "fraze": "Bagdonas apie šešiolikmečių balsavimo teisę", "raktas": {"kalbetojas": ["A. Bagdonas"]}}
+{"id": 24, "rusis": "su_raktu", "fraze": "Sabutis apie rajoninių kelių perdavimą savivaldybėms", "raktas": {"kalbetojas": ["E. Sabutis"]}}
+{"id": 25, "rusis": "su_raktu", "fraze": "Morkūnaitė-Mikulėnienė apie dėstytojų atlyginimus", "raktas": {"kalbetojas": ["R. Morkūnaitė-Mikulėnienė"]}}
+{"id": 26, "rusis": "su_raktu", "fraze": "Ąžuolas apie smulkaus verslo mokestinę naštą", "raktas": {"kalbetojas": ["V. Ąžuolas"]}}
+{"id": 27, "rusis": "su_raktu", "fraze": "Kukuraitis apie pensijų indeksavimo koeficientą", "raktas": {"kalbetojas": ["L. Kukuraitis"]}}
+{"id": 28, "rusis": "su_raktu", "fraze": "Demokratų frakcija „Vardan Lietuvos“ kritikuoja valstybės biudžetą", "raktas": {"frakcija": ["DFVL"]}}
+{"id": 29, "rusis": "su_raktu", "fraze": "Ką Nemuno aušros frakcija sako apie LRT finansavimą?", "raktas": {"frakcija": ["NAF"]}}
+{"id": 30, "rusis": "su_raktu", "fraze": "Skvernelis apie koaliciją ir opoziciją", "raktas": {"kalbetojas": ["S. Skvernelis"]}}
