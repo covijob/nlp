@@ -1,10 +1,13 @@
 {% extends "paieska/base.html" %}
 {% block turinys %}
 <h1>Tyrimas #{{ tyrimas.id }}</h1>
-<p class="meta">{{ tyrimas.sukurta|date:"Y-m-d H:i" }} · {{ tyrimas.get_metodas_display }} · {{ tyrimas.get_irenginys_display }} · iš viso {{ tyrimas.trukme }} s</p>
+<p class="meta">{{ tyrimas.sukurta|date:"Y-m-d H:i" }} · {{ tyrimas.get_metodas_display }} · {{ tyrimas.get_irenginys_display }}{% if tyrimas.be_triuksmo %} · be triukšmo{% endif %} · iš viso {{ tyrimas.trukme }} s</p>
 {% for r in frazes_rezultatai %}
 <h2>{{ r.fraze }}</h2>
 <p class="meta">Trukmė: {{ r.trukme }} s</p>
+{% if r.rakto_dalys is not None %}
+<p class="meta">Raktas: {% for pavadinimas, reiksme in r.rakto_dalys %}{{ pavadinimas }}: <b>{{ reiksme }}</b>{% if not forloop.last %} · {% endif %}{% empty %}nerastas{% endfor %}</p>
+{% endif %}
 {% if r.pastaba %}<p class="pastaba">{{ r.pastaba }}</p>{% endif %}
 <div class="grafikai">
     {% if r.grafikai.menesiai %}<img src="data:image/png;base64,{{ r.grafikai.menesiai }}" alt="Paminėjimai per mėnesius: {% for m, n in r.menesiai.items %}{{ m }} – {{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% endif %}

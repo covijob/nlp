@@ -19,6 +19,7 @@ class Tyrimas(models.Model):
     frazes = models.ManyToManyField(Fraze)
     metodas = models.CharField(max_length=20, choices=METODAI)
     irenginys = models.CharField(max_length=10, choices=IRENGINIAI)
+    be_triuksmo = models.BooleanField(default=False)
     rezultatai = models.JSONField(default=list)
     trukme = models.FloatField(default=0)
     sukurta = models.DateTimeField(auto_now_add=True)

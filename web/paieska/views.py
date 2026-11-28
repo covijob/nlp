@@ -36,14 +36,21 @@ def tyrimas(request):
         pasirinktos = list(Fraze.objects.filter(id__in=request.POST.getlist("frazes")))
         metodas = request.POST.get("metodas")
         irenginys = request.POST.get("irenginys")
+        be_triuksmo = request.POST.get("be_triuksmo") == "on"
         if not pasirinktos:
             klaida = "Pažymėk bent vieną frazę."
         elif metodas not in dict(METODAI) or irenginys not in dict(irenginiai):
             klaida = "Neteisingas metodas arba įrenginys."
         else:
-            rezultatai, trukme = paslauga.vykdyti([f.tekstas for f in pasirinktos], metodas, irenginys)
+            rezultatai, trukme = paslauga.vykdyti(
+                [f.tekstas for f in pasirinktos], metodas, irenginys, be_triuksmo
+            )
             naujas = Tyrimas.objects.create(
-                metodas=metodas, irenginys=irenginys, rezultatai=rezultatai, trukme=trukme
+                metodas=metodas,
+                irenginys=irenginys,
+                be_triuksmo=be_triuksmo,
+                rezultatai=rezultatai,
+                trukme=trukme,
             )
             naujas.frazes.set(pasirinktos)
             return redirect("rezultatai", tyrimo_id=naujas.id)
@@ -60,5 +67,8 @@ def rezultatai_sarasas(request):
 
 def rezultatai(request, tyrimo_id):
     tyrimas = get_object_or_404(Tyrimas, id=tyrimo_id)
-    frazes_rezultatai = [{**r, "grafikai": grafikai.grafikai(r)} for r in tyrimas.rezultatai]
+    frazes_rezultatai = [
+        {**r, "grafikai": grafikai.grafikai(r), "rakto_dalys": paslauga.rakto_aprasymas(r.get("raktas"))}
+        for r in tyrimas.rezultatai
+    ]
     return render(request, "paieska/rezultatai.html", {"tyrimas": tyrimas, "frazes_rezultatai": frazes_rezultatai})

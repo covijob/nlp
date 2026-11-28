@@ -17,6 +17,8 @@
     {% for reiksme, pavadinimas in irenginiai %}
     <label><input type="radio" name="irenginys" value="{{ reiksme }}" {% if forloop.first %}checked{% endif %}> {{ pavadinimas }}</label><br>
     {% endfor %}
+    <h3>Filtras</h3>
+    <label><input type="checkbox" name="be_triuksmo"> Be triukšmo (išmesti procedūrinius ir trumpus fragmentus)</label>
     <p><button type="submit">Paleisti</button></p>
 </form>
 {% else %}
