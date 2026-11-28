@@ -131,9 +131,9 @@ Kiekvienas dirba savo failuose. Pirmiausia Mangirdas paruošia repozitoriją ir 
 
 **Narys 2: teksto apdorojimas ir raktas**
 
-- [ ] 2 etapas: lematizavimas, pavardžių, frakcijų ir institucijų žodynai (`enrich.py`)
-- [ ] Rakto ištraukimas iš frazės: `istraukti_rakta(fraze)`
-- [ ] 3 etapas: triukšmo taisyklės (`noise.py`)
+- [x] 2 etapas: lematizavimas, pavardžių, frakcijų ir institucijų žodynai (`enrich.py`)
+- [x] Rakto ištraukimas iš frazės: `istraukti_rakta(fraze)`
+- [x] 3 etapas: triukšmo taisyklės (`noise.py`)
 
 **Narys 3: vektoriai ir paieška**
 
