@@ -26,6 +26,20 @@ pip install -r requirements.txt
 python -m spacy download lt_core_news_md
 ```
 
+`lt_core_news_md` yra lietuvių kalbos spaCy modelis, jo reikia `enrich.py` (lemos, raktas). Patikrinti: `python -c "import spacy; spacy.load('lt_core_news_md')"`.
+
+### GPU (NVIDIA)
+
+`pip install torch` Windows'e įdiegia tik CPU versiją. Jei kompiuteris turi NVIDIA vaizdo plokštę, CPU versiją reikia pakeisti CUDA versija:
+
+```
+nvidia-smi
+pip install --force-reinstall --no-deps torch --index-url https://download.pytorch.org/whl/cu132
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+`nvidia-smi` viršuje rodo „CUDA Version“. Pagal ją pasirenkamas adresas (`cu132` = CUDA 13.2, `cu130`, `cu128` ir t. t., sąrašas: https://pytorch.org/get-started/locally/). Paskutinė komanda turi parodyti `True`. Su GPU vektoriai visiems fragmentams suskaičiuojami per ~1,5 min., su CPU per ~1 val.
+
 ## 3. BGE-M3 modelis (~2,2 GB)
 
 Modelis į git nededamas, jį reikia atsisiųsti į `models/bge-m3`:
@@ -54,6 +68,25 @@ Jie sugeneruojami iš PDF paleidus kodą, todėl **kiekvienas gali juos pasidary
 
 Svarbu: `vektoriai.npy` eilučių tvarka turi sutapti su `fragmentai.jsonl`. Jei kas nors pakeičia fragmentavimą (`parse.py`), vektorius reikia perskaičiuoti ir pranešti kitiems, kad atsisiųstų naujus.
 
+### Duomenų paruošimas pačiam
+
+Paleidžiama iš `src` aplanko, būtent tokia tvarka:
+
+```
+cd src
+python parse.py
+python praturtinti.py
+python vektoriai.py --irenginys cuda
+```
+
+| Žingsnis | Ką daro | Rezultatas |
+|---|---|---|
+| `parse.py` | PDF skaido į fragmentus (kalbėtojas, frakcija, data, posėdis), ilgus kerpa po ~300 žodžių | `data/fragmentai.jsonl` |
+| `praturtinti.py` | užpildo `tekstas_lema`, `esybes` (`enrich.py`) ir `triuksmas` (`noise.py`) | tas pats `data/fragmentai.jsonl` |
+| `vektoriai.py` | BGE-M3 vektorius kiekvienam fragmentui (be GPU: `--irenginys cpu`) | `data/vektoriai.npy` |
+
+Su `--sample` kiekvienas žingsnis dirba su mažu `fragmentai_sample.jsonl` (ir `vektoriai_sample.npy`). `praturtinti.py` fragmentų tvarkos nekeičia, todėl po jo vektorių perskaičiuoti nereikia. Po `parse.py` reikia.
+
 ## 5. Svetainė
 
 ```
@@ -62,7 +95,13 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Atsidaryk http://127.0.0.1:8000. Paieškai `bge` reikia `data/vektoriai_sample.npy` (arba pilnų `fragmentai.jsonl` ir `vektoriai.npy`) ir įdiegtų `torch` bei `FlagEmbedding`. Jei jų nėra, rodomi atsitiktiniai fragmentai.
+Atsidaryk http://127.0.0.1:8000. Po kodo atnaujinimo vėl paleisk `migrate`.
+
+- **Frazės**: frazių pridėjimas, trynimas ir rinkiniai.
+- **Tyrimas**: pasirenkamas rinkinys ir frazės, metodas (`bge` arba `raktas_bge`), CPU/GPU, triukšmo filtras. Mygtukas **Įkelti** iš anksto įkelia modelį (~40 s), tada kiekviena frazė ieškoma per ~0,2 s.
+- **Rezultatai**: raktas, tarp kiek fragmentų ieškota, du grafikai ir 5 geriausi fragmentai.
+
+Paieškai reikia pilnų `fragmentai.jsonl` ir `vektoriai.npy` (arba `vektoriai_sample.npy`), BGE-M3 modelio ir įdiegtų `torch` bei `FlagEmbedding`. Jei jų nėra, rodomi atsitiktiniai fragmentai.
 
 ## Aplankai
 
