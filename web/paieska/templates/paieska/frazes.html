@@ -1,17 +1,58 @@
 {% extends "paieska/base.html" %}
 {% block turinys %}
 <h1>Frazės</h1>
-<form method="post">
-    {% csrf_token %}
-    <input type="text" name="tekstas" size="60" placeholder="Nauja frazė">
-    <button type="submit">Pridėti</button>
-</form>
 {% if klaida %}<p class="klaida">{{ klaida }}</p>{% endif %}
-<ol>
-    {% for fraze in frazes %}
-    <li>{{ fraze.tekstas }}</li>
-    {% empty %}
-    <p>Frazių dar nėra.</p>
-    {% endfor %}
-</ol>
+<div class="stulpeliai">
+    <aside>
+        <h3>Rinkiniai</h3>
+        <ul class="rinkiniai">
+            <li>{% if not rinkinys %}<b>Visos frazės</b>{% else %}<a href="{% url 'frazes' %}">Visos frazės</a>{% endif %} ({{ visu_kiekis }})</li>
+            {% for r in rinkiniai %}
+            <li>{% if r == rinkinys %}<b>{{ r.pavadinimas }}</b>{% else %}<a href="?rinkinys={{ r.id }}">{{ r.pavadinimas }}</a>{% endif %} ({{ r.frazes.count }})</li>
+            {% endfor %}
+        </ul>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="veiksmas" value="naujas_rinkinys">
+            <input type="text" name="pavadinimas" placeholder="Naujas rinkinys" size="18">
+            <button type="submit">Sukurti</button>
+        </form>
+    </aside>
+    <section>
+        <h2>{% if rinkinys %}{{ rinkinys.pavadinimas }}{% else %}Visos frazės{% endif %}</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="veiksmas" value="prideti">
+            <input type="text" name="tekstas" size="50" placeholder="Nauja frazė{% if rinkinys %} į šį rinkinį{% endif %}">
+            <button type="submit">Pridėti</button>
+        </form>
+        {% if frazes %}
+        <form method="post">
+            {% csrf_token %}
+            <p><label><input type="checkbox" onclick="document.querySelectorAll('input[name=frazes]').forEach(x => x.checked = this.checked)"> Pažymėti visas</label></p>
+            {% for fraze in frazes %}
+            <label class="fraze"><input type="checkbox" name="frazes" value="{{ fraze.id }}"> {{ fraze.tekstas }}
+                {% for r in fraze.rinkiniai.all %}<span class="zyme">{{ r.pavadinimas }}</span>{% endfor %}
+            </label>
+            {% endfor %}
+            <p class="veiksmai">
+                <select name="tikslas">
+                    {% for r in rinkiniai %}<option value="{{ r.id }}">{{ r.pavadinimas }}</option>{% endfor %}
+                </select>
+                <button type="submit" name="veiksmas" value="i_rinkini" {% if not rinkiniai %}disabled{% endif %}>Pridėti į rinkinį</button>
+                {% if rinkinys %}<button type="submit" name="veiksmas" value="is_rinkinio">Išimti iš rinkinio</button>{% endif %}
+                <button type="submit" name="veiksmas" value="trinti" onclick="return confirm('Ištrinti pažymėtas frazes visam laikui?')">Ištrinti frazes</button>
+            </p>
+        </form>
+        {% else %}
+        <p>Frazių nėra.</p>
+        {% endif %}
+        {% if rinkinys %}
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="veiksmas" value="trinti_rinkini" onclick="return confirm('Ištrinti rinkinį? Frazės liks.')">Ištrinti rinkinį</button>
+        </form>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

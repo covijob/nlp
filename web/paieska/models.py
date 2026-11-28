@@ -15,6 +15,18 @@ class Fraze(models.Model):
         return self.tekstas
 
 
+class Rinkinys(models.Model):
+    pavadinimas = models.CharField(max_length=200, unique=True)
+    frazes = models.ManyToManyField(Fraze, related_name="rinkiniai", blank=True)
+    sukurta = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pavadinimas"]
+
+    def __str__(self):
+        return self.pavadinimas
+
+
 class Tyrimas(models.Model):
     frazes = models.ManyToManyField(Fraze)
     metodas = models.CharField(max_length=20, choices=METODAI)

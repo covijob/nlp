@@ -1,4 +1,5 @@
 import random
+import threading
 import time
 from collections import Counter
 
@@ -18,6 +19,8 @@ _vektoriai = None
 _be_triuksmo = None
 _modeliai = {}
 _enrich = None
+_uzraktas = threading.RLock()
+_busena = None
 
 
 def gpu_yra():
@@ -29,6 +32,11 @@ def gpu_yra():
 
 
 def duomenys():
+    with _uzraktas:
+        return _duomenys()
+
+
+def _duomenys():
     global _fragmentai, _vektoriai
     if _fragmentai is None:
         if FRAGMENTAI.exists() and VEKTORIAI.exists():
@@ -55,15 +63,47 @@ def duomenys_be_triuksmo():
     return _be_triuksmo
 
 
-def istraukti_rakta(fraze):
+def rakto_modulis():
     global _enrich
-    if _enrich is None:
-        try:
-            import enrich
-        except (ImportError, OSError):
-            enrich = False
-        _enrich = enrich
-    return _enrich.istraukti_rakta(fraze) if _enrich else None
+    with _uzraktas:
+        if _enrich is None:
+            try:
+                import enrich
+            except (ImportError, OSError):
+                enrich = False
+            _enrich = enrich
+    return _enrich
+
+
+def istraukti_rakta(fraze):
+    modulis = rakto_modulis()
+    return modulis.istraukti_rakta(fraze) if modulis else None
+
+
+def numatytas_irenginys():
+    return "cuda" if gpu_yra() else "cpu"
+
+
+def pakrauti():
+    global _busena
+    _busena = "kraunamas"
+    pradzia = time.perf_counter()
+    duomenys_be_triuksmo()
+    rakto_modulis()
+    irenginys = numatytas_irenginys()
+    m = modelis(irenginys)
+    if m:
+        ieskoti_frazes("Seimo posėdis", "bge", irenginys, True)
+    trukme = round(time.perf_counter() - pradzia, 1)
+    _busena = f"įkeltas ({irenginys.upper()}, {trukme} s)" if m else "nepavyko įkelti"
+
+
+def pakrauti_fone():
+    threading.Thread(target=pakrauti, daemon=True).start()
+
+
+def busena():
+    return _busena
 
 
 def rakto_aprasymas(raktas):
@@ -82,11 +122,12 @@ def rakto_aprasymas(raktas):
 
 
 def modelis(irenginys):
-    if irenginys not in _modeliai:
-        try:
-            _modeliai[irenginys] = search.ikelti_modeli(irenginys)
-        except ImportError:
-            _modeliai[irenginys] = None
+    with _uzraktas:
+        if irenginys not in _modeliai:
+            try:
+                _modeliai[irenginys] = search.ikelti_modeli(irenginys)
+            except ImportError:
+                _modeliai[irenginys] = None
     return _modeliai[irenginys]
 
 
