@@ -2,12 +2,33 @@
 {% block turinys %}
 <h1>Tyrimas</h1>
 {% if klaida %}<p class="klaida">{{ klaida }}</p>{% endif %}
+<h3>Modelis</h3>
+{% for reiksme, pavadinimas, busena in modeliai %}
+<form method="post" class="modelis">
+    {% csrf_token %}
+    <input type="hidden" name="veiksmas" value="ikelti">
+    <input type="hidden" name="irenginys" value="{{ reiksme }}">
+    {{ pavadinimas }}: <b>{{ busena }}</b>
+    {% if busena == "neįkeltas" %}<button type="submit">Įkelti</button>{% endif %}
+</form>
+{% endfor %}
+<p class="meta">Jei modelio neįkelsi, jis bus įkeltas per pirmą tyrimą.</p>
+{% if kraunama %}<script>setTimeout(() => location.reload(), 3000)</script>{% endif %}
+<form method="get">
+    <h3>Rinkinys</h3>
+    <select name="rinkinys" onchange="this.form.submit()">
+        <option value="">Visos frazės</option>
+        {% for r in rinkiniai %}<option value="{{ r.id }}" {% if r == rinkinys %}selected{% endif %}>{{ r.pavadinimas }} ({{ r.frazes.count }})</option>{% endfor %}
+    </select>
+    <noscript><button type="submit">Rodyti</button></noscript>
+</form>
 {% if frazes %}
 <form method="post">
     {% csrf_token %}
     <h3>Frazės</h3>
+    <p><label><input type="checkbox" checked onclick="document.querySelectorAll('input[name=frazes]').forEach(x => x.checked = this.checked)"> Pažymėti visas</label></p>
     {% for fraze in frazes %}
-    <label><input type="checkbox" name="frazes" value="{{ fraze.id }}"> {{ fraze.tekstas }}</label><br>
+    <label><input type="checkbox" name="frazes" value="{{ fraze.id }}" checked> {{ fraze.tekstas }}</label><br>
     {% endfor %}
     <h3>Metodas</h3>
     {% for reiksme, pavadinimas in metodai %}
@@ -17,9 +38,11 @@
     {% for reiksme, pavadinimas in irenginiai %}
     <label><input type="radio" name="irenginys" value="{{ reiksme }}" {% if forloop.first %}checked{% endif %}> {{ pavadinimas }}</label><br>
     {% endfor %}
+    <h3>Filtras</h3>
+    <label><input type="checkbox" name="be_triuksmo"> Be triukšmo (išmesti procedūrinius ir trumpus fragmentus)</label>
     <p><button type="submit">Paleisti</button></p>
 </form>
 {% else %}
-<p>Frazių nėra. <a href="{% url 'frazes' %}">Pridėk frazę</a>.</p>
+<p>Šiame rinkinyje frazių nėra. <a href="{% url 'frazes' %}">Pridėk frazę</a>.</p>
 {% endif %}
 {% endblock %}
