@@ -18,30 +18,39 @@ def lematizuoti(tekstas):
     return lemos(nlp(tekstas))
 
 
-# --- Pavardžių žodynas ---
-# Pavardės imamos iš duomenų kalbėtojo sąrašo. Ieškoma pagal šaknį be galūnės, kad tiktų visi linksniai. 
-# Pvz., "Skvernel" tiktų "Skvernelis", "Skvernelio", "Skvernelį" ir pan.
+LINKSNIAI = {
+    "as": ("as", "o", "ui", "ą", "u", "e", "ai"),
+    "is": ("is", "io", "iui", "į", "iu", "yje", "i"),
+    "ys": ("ys", "io", "iui", "į", "iu", "yje", "y"),
+    "us": ("us", "aus", "ui", "ų", "umi", "uje", "au"),
+    "ė": ("ė", "ės", "ei", "ę", "e", "ėje"),
+    "a": ("a", "os", "ai", "ą", "oje"),
+}
+MINKSTOS = {"t": "č", "d": "dž"}
 
-GALUNES =("as", "is", "ys", "us", "ė", "a")
 
-def pavardes_saknis(pavarde):
+def pavardes_formos(pavarde):
     p = pavarde.lower()
-    for galune in GALUNES:
+    for galune, linksniai in LINKSNIAI.items():
         if p.endswith(galune):
-            return p[:-len(galune)]
-    return p
+            saknis = p[:-len(galune)]
+            formos = {saknis + l for l in linksniai}
+            if galune in ("is", "ys") and saknis[-1:] in MINKSTOS:
+                minksta = saknis[:-1] + MINKSTOS[saknis[-1]]
+                formos |= {minksta + l for l in ("io", "iui", "iu")}
+            return formos
+    return {p}
 
 
 def pavardziu_zodynas(fragmentai):
     zodynas = {}
     for f in fragmentai:
         kalbetojas = f.get("kalbetojas")
-        if not kalbetojas:
+        if not kalbetojas or not re.match(r"^\w\. ", kalbetojas):
             continue
-        pavarde = kalbetojas.split()[-1]
-        for dalis in pavarde.split("-"):
-            saknis = pavardes_saknis(dalis)
-            zodynas.setdefault(saknis, set()).add(kalbetojas)
+        for dalis in kalbetojas.split()[-1].split("-"):
+            for forma in pavardes_formos(dalis):
+                zodynas.setdefault(forma, set()).add(kalbetojas)
     return zodynas
 
 
@@ -140,8 +149,14 @@ MENESIU_KAMIENAI = {
     12: ("gruod",),
 }
 
+NE_DATOS = {"nuo", "iki", "po", "per"}
+
+
 def rasti_menesi(fraze):
     zodziai = re.findall(r"\w+", fraze.lower())
+    zodziai = [z for i, z in enumerate(zodziai) if i == 0 or zodziai[i - 1] not in NE_DATOS]
+    if re.search(r"\bm\.\s*kovą\b", fraze.lower()):
+        return 3
     for menuo, kamienai in MENESIU_KAMIENAI.items():
         for k in kamienai:
             if k.endswith("="):
@@ -157,15 +172,8 @@ def rasti_kalbetoja(fraze):
     zodziai = re.findall(r"\w+", fraze.lower())
     rasti = set()
     for z in zodziai:
-        if z in NE_PAVARDES:
-            continue
-        geriausia = None
-        for saknis in PAVARDES:
-            if z.startswith(saknis):
-                if geriausia is None or len(saknis) > len(geriausia):
-                    geriausia = saknis
-        if geriausia:
-            rasti = rasti | PAVARDES[geriausia]
+        if z in PAVARDES and z not in NE_PAVARDES:
+            rasti = rasti | PAVARDES[z]
     return sorted(rasti)
 
 

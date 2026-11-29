@@ -103,6 +103,15 @@ Atsidaryk http://127.0.0.1:8000. Po kodo atnaujinimo vėl paleisk `migrate`.
 
 Paieškai reikia pilnų `fragmentai.jsonl` ir `vektoriai.npy` (arba `vektoriai_sample.npy`), BGE-M3 modelio ir įdiegtų `torch` bei `FlagEmbedding`. Jei jų nėra, rodomi atsitiktiniai fragmentai.
 
+## 6. Vertinimas
+
+```
+python src/vektoriai.py --sample --irenginys cuda
+python src/evaluate.py --irenginys cuda --detaliai
+```
+
+`eval/frazes.jsonl` turi 30 frazių (13 be rakto, 17 su raktu), `eval/teisingi.jsonl` – teisingų fragmentų id iš `fragmentai_sample.jsonl`, todėl vertinama ant sample. Spausdinama P@5, hit@5 (ar bent vienas teisingas top-5), MRR ir laikas frazei trims variantams: `bge`, `bge` be triukšmo ir `raktas_bge`. Pabaigoje – kiek frazių raktas ištrauktas teisingai. Be GPU naudok `--irenginys cpu`.
+
 ## Aplankai
 
 ```

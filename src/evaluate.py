@@ -1,266 +1,143 @@
-from duomenys import EVAL
-from search import METODAI, ieskoti
+import argparse
+import time
+
+import search
+from duomenys import EVAL, FRAGMENTAI_SAMPLE, VEKTORIAI_SAMPLE, nuskaityti_jsonl, nuskaityti_vektorius
 from enrich import istraukti_rakta
-
-import json
-import re
-import unicodedata
-
 
 FRAZES = EVAL / "frazes.jsonl"
 TEISINGI = EVAL / "teisingi.jsonl"
-
-
-def nuskaityti_jsonl(kelias):
-    """Nuskaito JSONL failą ir grąžina įrašų sąrašą."""
-    with open(kelias, encoding="utf-8") as failas:
-        return [
-            json.loads(eilute)
-            for eilute in failas
-            if eilute.strip()
-        ]
+RAKTO_LAUKAI = ("kalbetojas", "frakcija", "metai", "menuo")
+VARIANTAI = [
+    ("bge", "bge", False),
+    ("bge + be triukšmo", "bge", True),
+    ("raktas_bge", "raktas_bge", True),
+]
+RUSYS = ("be_rakto", "su_raktu")
 
 
 def nuskaityti_frazes(kelias=FRAZES):
-    """Nuskaito vertinimo klausimus."""
     return nuskaityti_jsonl(kelias)
 
 
 def nuskaityti_teisingus(kelias=TEISINGI):
-    """Grąžina žodyną: klausimo ID -> teisingų fragmentų ID aibė."""
-    irasai = nuskaityti_jsonl(kelias)
-
-    teisingi = {}
-
-    for irasas in irasai:
-        frazes_id = irasas["frazes_id"]
-        fragmentai = irasas["fragmentai"]
-
-        if frazes_id in teisingi:
-            raise ValueError(
-                f"Pasikartojantis klausimo ID teisingi.jsonl: {frazes_id}"
-            )
-
-        teisingi[frazes_id] = set(fragmentai)
-
-    return teisingi
-
-
-def normalizuoti_reiksme(reiksme):
-    """Suvienodina tekstą palyginimui."""
-    if reiksme is None:
-        return ""
-
-    tekstas = str(reiksme).casefold().strip()
-    tekstas = unicodedata.normalize("NFKC", tekstas)
-    tekstas = re.sub(r"\s+", " ", tekstas)
-
-    return tekstas
-
-
-def reiksmu_sarasas(reiksme):
-    """Paverčia vieną reikšmę arba sąrašą į normalizuotų reikšmių aibę."""
-    if reiksme is None:
-        return set()
-
-    if not isinstance(reiksme, (list, tuple, set)):
-        reiksme = [reiksme]
-
-    return {
-        normalizuoti_reiksme(elementas)
-        for elementas in reiksme
-        if elementas is not None
-    }
+    return {irasas["frazes_id"]: set(irasas["fragmentai"]) for irasas in nuskaityti_jsonl(kelias)}
 
 
 def precision_at_k(rezultatu_id, teisingi_id, k=5):
-    """
-    Apskaičiuoja Precision@k:
-    kiek iš pirmų k rezultatų yra teisingi.
-    """
     if k <= 0:
-        raise ValueError("k turi būti didesnis už 0.")
-
-    if not rezultatu_id:
         return 0.0
+    return sum(1 for i in rezultatu_id[:k] if i in teisingi_id) / k
 
-    pirmi = rezultatu_id[:k]
 
-    teisingu = sum(
-        1
-        for fragmento_id in pirmi
-        if fragmento_id in teisingi_id
-    )
+def pataikyta(rezultatu_id, teisingi_id, k=5):
+    return any(i in teisingi_id for i in rezultatu_id[:k])
 
-    return teisingu / k
+
+def pirma_vieta(rezultatu_id, teisingi_id):
+    for vieta, i in enumerate(rezultatu_id, 1):
+        if i in teisingi_id:
+            return vieta
+    return None
+
+
+def aibe(reiksme):
+    if reiksme is None:
+        return set()
+    if not isinstance(reiksme, (list, tuple, set)):
+        reiksme = [reiksme]
+    return {str(r).casefold().strip() for r in reiksme}
 
 
 def rakto_tikslumas(frazes):
-    """
-    Palygina iš frazės ištrauktus raktus su faile nurodytais raktais.
-
-    Vertinami tik klausimai, kurių rusis yra 'su_raktu'.
-    """
-    laukai = ("kalbetojas", "frakcija", "metai", "menuo")
-
     teisingu = 0
-    is_viso = 0
-    detales = {}
-
+    klaidos = []
     for irasas in frazes:
-        if irasas.get("rusis") != "su_raktu":
-            continue
+        tikras = irasas.get("raktas") or {}
+        gautas = istraukti_rakta(irasas["fraze"])
+        sutampa = all(aibe(tikras.get(l)) == aibe(gautas.get(l)) for l in RAKTO_LAUKAI)
+        if sutampa:
+            teisingu += 1
+        else:
+            klaidos.append((irasas["id"], irasas["fraze"], tikras, gautas))
+    return teisingu, len(frazes), klaidos
 
-        tikras_raktas = irasas.get("raktas")
 
-        if not isinstance(tikras_raktas, dict):
-            continue
+def ivertinti(frazes, teisingi, fragmentai, vektoriai, modelis, k=5):
+    rezultatai = {}
+    for pavadinimas, metodas, be_triuksmo in VARIANTAI:
+        eilutes = []
+        for irasas in frazes:
+            t = time.perf_counter()
+            rasti = search.ieskoti(irasas["fraze"], metodas, 50, fragmentai, vektoriai, modelis, be_triuksmo)
+            trukme = time.perf_counter() - t
+            ids = [r["id"] for r in rasti]
+            tikri = teisingi[irasas["id"]]
+            eilutes.append({
+                "id": irasas["id"],
+                "rusis": irasas["rusis"],
+                "p": precision_at_k(ids, tikri, k),
+                "hit": pataikyta(ids, tikri, k),
+                "vieta": pirma_vieta(ids, tikri),
+                "trukme": trukme,
+            })
+        rezultatai[pavadinimas] = eilutes
+    return rezultatai
 
-        fraze = irasas["fraze"]
-        istrauktas_raktas = istraukti_rakta(fraze)
 
-        if not isinstance(istrauktas_raktas, dict):
-            istrauktas_raktas = {}
-
-        klausimo_teisingi = 0
-        klausimo_laukai = 0
-
-        for laukas in laukai:
-            tiketinos_reiksmes = reiksmu_sarasas(
-                tikras_raktas.get(laukas)
-            )
-
-            if not tiketinos_reiksmes:
-                continue
-
-            klausimo_laukai += 1
-            isgautos_reiksmes = reiksmu_sarasas(
-                istrauktas_raktas.get(laukas)
-            )
-
-            if tiketinos_reiksmes & isgautos_reiksmes:
-                klausimo_teisingi += 1
-
-        if klausimo_laukai:
-            teisingu += klausimo_teisingi
-            is_viso += klausimo_laukai
-
-            detales[irasas["id"]] = {
-                "teisingi_laukai": klausimo_teisingi,
-                "visi_laukai": klausimo_laukai,
-            }
-
-    tikslumas = teisingu / is_viso if is_viso else 0.0
-
+def suvestine(eilutes):
+    n = len(eilutes)
     return {
-        "tikslumas": tikslumas,
-        "teisingi": teisingu,
-        "is_viso": is_viso,
-        "detales": detales,
+        "n": n,
+        "p": sum(e["p"] for e in eilutes) / n,
+        "hit": sum(e["hit"] for e in eilutes),
+        "mrr": sum(1 / e["vieta"] for e in eilutes if e["vieta"]) / n,
+        "trukme": sum(e["trukme"] for e in eilutes) / n,
     }
 
 
-def patikrinti_duomenis(frazes, teisingi):
-    """Patikrina, ar klausimų ir atsakymų failai suderinti."""
-    fraziu_id = [irasas["id"] for irasas in frazes]
-
-    if len(fraziu_id) != len(set(fraziu_id)):
-        raise ValueError("frazes.jsonl yra pasikartojančių klausimų ID.")
-
-    if set(fraziu_id) != set(teisingi):
-        truksta = set(fraziu_id) - set(teisingi)
-        papildomi = set(teisingi) - set(fraziu_id)
-
-        raise ValueError(
-            "Klausimų ir teisingų fragmentų ID nesutampa. "
-            f"Nėra teisingi.jsonl: {sorted(truksta)}. "
-            f"Nėra frazes.jsonl: {sorted(papildomi)}."
-        )
-
-    for irasas in frazes:
-        if not irasas.get("fraze"):
-            raise ValueError(
-                f"Tuščia frazė, klausimo ID: {irasas['id']}"
-            )
-
-        if irasas.get("rusis") not in ("be_rakto", "su_raktu"):
-            raise ValueError(
-                f"Neteisinga klausimo rūšis, ID: {irasas['id']}"
-            )
-
-        if irasas["rusis"] == "be_rakto" and irasas.get("raktas") is not None:
-            raise ValueError(
-                f"Klausimas {irasas['id']} yra be_rakto, "
-                "bet turi nurodytą raktą."
-            )
-
-        if irasas["rusis"] == "su_raktu" and not irasas.get("raktas"):
-            raise ValueError(
-                f"Klausimas {irasas['id']} yra su_raktu, "
-                "bet neturi rakto."
-            )
+def spausdinti(rezultatai, k):
+    print(f"{'variantas':20} {'frazės':9} {'P@' + str(k):>6} {'hit@' + str(k):>7} {'MRR':>6} {'s/frazei':>9}")
+    for pavadinimas, eilutes in rezultatai.items():
+        for rusis in RUSYS + ("visos",):
+            grupe = [e for e in eilutes if rusis == "visos" or e["rusis"] == rusis]
+            s = suvestine(grupe)
+            print(f"{pavadinimas:20} {rusis:9} {s['p']:6.3f} {s['hit']:>3}/{s['n']:<3} {s['mrr']:6.3f} {s['trukme']:9.3f}")
+        print()
 
 
-def ivertinti(fragmentai, vektoriai=None, modelis=None, k=5):
-    """
-    Įvertina paieškos metodus pagal teisingų fragmentų failą.
+def spausdinti_frazes(frazes, rezultatai):
+    vardai = list(rezultatai)
+    print("pirmo teisingo fragmento vieta (— nėra top-50): " + " | ".join(vardai))
+    for i, irasas in enumerate(frazes):
+        vietos = []
+        for v in vardai:
+            vieta = rezultatai[v][i]["vieta"]
+            vietos.append("—" if vieta is None else str(vieta))
+        print(f"{irasas['id']:>3} {' | '.join(f'{x:>4}' for x in vietos)}  {irasas['fraze']}")
+    print()
 
-    Parametrai:
-        fragmentai: visi fragmentai.
-        vektoriai: iš anksto apskaičiuoti fragmentų vektoriai.
-        modelis: naudojamas BGE modelis.
-        k: kiek pirmųjų paieškos rezultatų vertinti.
-    """
-    if k <= 0:
-        raise ValueError("k turi būti didesnis už 0.")
 
-    if vektoriai is None:
-        raise ValueError("Būtina perduoti fragmentų vektorius.")
-
-    if modelis is None:
-        raise ValueError("Būtina perduoti BGE modelį.")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--irenginys", default="cpu", choices=["cpu", "cuda"])
+    parser.add_argument("--k", type=int, default=5)
+    parser.add_argument("--detaliai", action="store_true")
+    args = parser.parse_args()
 
     frazes = nuskaityti_frazes()
     teisingi = nuskaityti_teisingus()
+    fragmentai = nuskaityti_jsonl(FRAGMENTAI_SAMPLE)
+    vektoriai = nuskaityti_vektorius(VEKTORIAI_SAMPLE)
+    modelis = search.ikelti_modeli(args.irenginys)
 
-    patikrinti_duomenis(frazes, teisingi)
+    rezultatai = ivertinti(frazes, teisingi, fragmentai, vektoriai, modelis, args.k)
+    print(f"\n{len(frazes)} frazių, {len(fragmentai)} fragmentų (sample), įrenginys {args.irenginys}\n")
+    spausdinti(rezultatai, args.k)
+    if args.detaliai:
+        spausdinti_frazes(frazes, rezultatai)
 
-    rezultatai = {}
-
-    for metodas in METODAI:
-        tikslumai = []
-
-        for irasas in frazes:
-            frazes_id = irasas["id"]
-            fraze = irasas["fraze"]
-
-            rasti_fragmentai = ieskoti(
-                fraze,
-                metodas,
-                k,
-                fragmentai,
-                vektoriai=vektoriai,
-                modelis=modelis,
-            )
-
-            rezultatu_id = [
-                fragmentas["id"]
-                for fragmentas in rasti_fragmentai
-            ]
-
-            tikslumas = precision_at_k(
-                rezultatu_id,
-                teisingi[frazes_id],
-                k,
-            )
-
-            tikslumai.append(tikslumas)
-
-        rezultatai[metodas] = (
-            sum(tikslumai) / len(tikslumai)
-            if tikslumai else 0.0
-        )
-
-    rezultatai["rakto_tikslumas"] = rakto_tikslumas(frazes)
-
-    return rezultatai
+    teisingu, is_viso, klaidos = rakto_tikslumas(frazes)
+    print(f"Rakto ištraukimas: {teisingu}/{is_viso} frazių teisingai")
+    for id, fraze, tikras, gautas in klaidos:
+        print(f"  {id:>3} {fraze} | tikėtasi {tikras} | gauta {gautas}")
