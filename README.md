@@ -12,8 +12,6 @@ cd nlp
 git checkout savo_branchas
 ```
 
-Darbo su branchais taisyklės parašytos faile `notes/work_ethic.md` (yra `dev` branche).
-
 ## 2. Python aplinka
 
 Reikia Python 3.10+ (rekomenduojama virtuali aplinka).
