@@ -25,7 +25,7 @@ Viskas daroma su Python vienoje Git repozitorijoje (`https://github.com/covijob/
 | Failų skaitymas, skaidymas | `pdfplumber` (stenogramos yra PDF), `re`, `pandas` |
 | Lematizavimas | `spacy` + `lt_core_news_md` |
 | Vektoriai ir paieška | `FlagEmbedding` (BGE-M3), `torch`, `numpy` |
-| Svetainė | `django` (SQLite), `matplotlib` grafikams |
+| Svetainė | `django` (SQLite) |
 
 ```
 nlp/
@@ -111,12 +111,11 @@ Svetainė turi tris puslapius, viskas su paprastais Django šablonais ir SQLite.
 | --- | --- |
 | Frazės | iš anksto įrašytų frazių sąrašas (iš `eval/frazes.jsonl`), laukelis savo frazei pridėti |
 | Tyrimas | pažymimos frazės, pasirenkamas metodas (tik BGE / raktas + BGE), CPU arba GPU, mygtukas **Paleisti** |
-| Rezultatai | kiekvienai frazei top-5 fragmentai (kalbėtojas, data, ištrauka), trukmė, Precision@5, jei frazė turi teisingus atsakymus; du grafikai: paminėjimai per mėnesius ir pagal frakcijas |
+| Rezultatai | kiekvienai frazei top-5 fragmentai (kalbėtojas, data, ištrauka), trukmė, ištrauktas raktas, tarp kiek fragmentų ieškota |
 
 - Modeliai: `Fraze(tekstas)` ir `Tyrimas(frazes, metodas, irenginys, rezultatai JSON, trukme)`.
 - Tyrimas vykdomas tiesiog paspaudus mygtuką: puslapis palaukia, kol baigsis, ir parodo rezultatus. Jokio fono darbo.
 - CPU / GPU: `BGEM3FlagModel("models/bge-m3", devices=irenginys)`, kur `irenginys` yra `"cpu"` arba `"cuda"`. Jei `torch.cuda.is_available()` grąžina False, GPU pasirinkimas nerodomas. (Senesnėse FlagEmbedding versijose argumentas vadinasi `device`.)
-- Grafikai piešiami su `matplotlib` ir rodomi kaip paveikslėlis.
 
 ## Darbų pasiskirstymas
 

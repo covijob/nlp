@@ -9,11 +9,6 @@
 <p class="meta">Raktas: {% for pavadinimas, reiksme in r.rakto_dalys %}{{ pavadinimas }}: <b>{{ reiksme }}</b>{% if not forloop.last %} · {% endif %}{% empty %}nerastas{% endfor %}</p>
 {% endif %}
 {% if r.pastaba %}<p class="pastaba">{{ r.pastaba }}</p>{% endif %}
-<div class="grafikai">
-    {% if r.grafikai.menesiai %}<img src="data:image/png;base64,{{ r.grafikai.menesiai }}" alt="Paminėjimai per mėnesius: {% for m, n in r.menesiai.items %}{{ m }} – {{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% endif %}
-    {% if r.grafikai.frakcijos %}<img src="data:image/png;base64,{{ r.grafikai.frakcijos }}" alt="Paminėjimai pagal frakcijas: {% for f, n in r.frakcijos.items %}{{ f }} – {{ n }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% endif %}
-</div>
-<p class="meta">Grafikai skaičiuojami iš {% if r.kandidatu and r.kandidatu < 50 %}{{ r.kandidatu }}{% else %}50{% endif %} panašiausių fragmentų, žemiau rodomi 5 geriausi.</p>
 {% for f in r.fragmentai %}
 <div class="fragmentas">
     <div class="meta">#{{ forloop.counter }} · {{ f.kalbetojas }}{% if f.frakcija %} ({{ f.frakcija }}){% endif %} · {{ f.data }}{% if f.balas is not None %} · balas {{ f.balas|floatformat:3 }}{% endif %}</div>

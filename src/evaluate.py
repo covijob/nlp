@@ -3,7 +3,7 @@ import time
 
 import search
 from duomenys import EVAL, FRAGMENTAI_SAMPLE, VEKTORIAI_SAMPLE, nuskaityti_jsonl, nuskaityti_vektorius
-from enrich import RAKTO_BUDAI
+from enrich import RAKTO_BUDAI, ner_modelis
 
 FRAZES = EVAL / "frazes.jsonl"
 TEISINGI = EVAL / "teisingi.jsonl"
@@ -146,7 +146,15 @@ if __name__ == "__main__":
     teisingi = nuskaityti_teisingus()
     fragmentai = nuskaityti_jsonl(FRAGMENTAI_SAMPLE)
     vektoriai = nuskaityti_vektorius(VEKTORIAI_SAMPLE)
+    t = time.perf_counter()
     modelis = search.ikelti_modeli(args.irenginys)
+    ikelimas = time.perf_counter() - t
+    t = time.perf_counter()
+    ner_modelis()
+    for _, metodas, be_triuksmo in VARIANTAI:
+        search.ieskoti("Seimo posėdis", metodas, 5, fragmentai, vektoriai, modelis, be_triuksmo)
+    apsilimas = time.perf_counter() - t
+    print(f"\nModelio įkėlimas {ikelimas:.1f} s, spaCy NER ir apšilimas {apsilimas:.1f} s")
 
     rezultatai = ivertinti(frazes, teisingi, fragmentai, vektoriai, modelis, args.k)
     print(f"\n{len(frazes)} frazių, {len(fragmentai)} fragmentų (sample), įrenginys {args.irenginys}\n")

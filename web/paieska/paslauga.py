@@ -1,7 +1,6 @@
 import random
 import threading
 import time
-from collections import Counter
 
 import numpy as np
 
@@ -9,7 +8,6 @@ import search
 from duomenys import FRAGMENTAI, FRAGMENTAI_SAMPLE, VEKTORIAI, VEKTORIAI_SAMPLE, nuskaityti_fragmentus
 
 K = 5
-GRAFIKO_K = 50
 ISTRAUKOS_ILGIS = 400
 
 MENESIAI = ["sausis", "vasaris", "kovas", "balandis", "gegužė", "birželis", "liepa", "rugpjūtis", "rugsėjis", "spalis", "lapkritis", "gruodis"]
@@ -141,10 +139,10 @@ def ieskoti_frazes(fraze, metodas, irenginys, be_triuksmo):
     m = modelis(irenginys) if vektoriai is not None else None
     if vektoriai is None or m is None:
         atrinkti = [fragmentai[i] for i in indeksai]
-        rasti = random.sample(atrinkti, min(GRAFIKO_K, len(atrinkti)))
+        rasti = random.sample(atrinkti, min(K, len(atrinkti)))
         pastaba = "Nėra vektorių arba modelio, rodomi atsitiktiniai fragmentai."
     else:
-        rasti = search.ieskoti(fraze, metodas, GRAFIKO_K, fragmentai, vektoriai, m, be_triuksmo)
+        rasti = search.ieskoti(fraze, metodas, K, fragmentai, vektoriai, m, be_triuksmo)
     return rasti, pastaba, raktas, len(indeksai), len(fragmentai)
 
 
@@ -162,8 +160,6 @@ def vykdyti(frazes, metodas, irenginys, be_triuksmo=False):
                 "is_viso": is_viso,
                 "trukme": round(time.perf_counter() - frazes_pradzia, 3),
                 "pastaba": pastaba,
-                "menesiai": dict(Counter(f["data"][:7] for f in rasti if f["data"])),
-                "frakcijos": dict(Counter(f["frakcija"] or "Be frakcijos" for f in rasti)),
                 "fragmentai": [
                     {
                         "id": f["id"],
@@ -173,7 +169,7 @@ def vykdyti(frazes, metodas, irenginys, be_triuksmo=False):
                         "istrauka": f["tekstas"][:ISTRAUKOS_ILGIS],
                         "balas": f.get("balas"),
                     }
-                    for f in rasti[:K]
+                    for f in rasti
                 ],
             }
         )

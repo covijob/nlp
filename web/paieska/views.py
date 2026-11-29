@@ -3,7 +3,7 @@ from django.urls import reverse
 
 from duomenys import EVAL, nuskaityti_jsonl
 
-from . import grafikai, paslauga
+from . import paslauga
 from .models import METODAI, Fraze, Rinkinys, Tyrimas
 
 FRAZES_FAILAS = EVAL / "frazes.jsonl"
@@ -137,7 +137,7 @@ def rezultatai_sarasas(request):
 def rezultatai(request, tyrimo_id):
     tyrimas = get_object_or_404(Tyrimas, id=tyrimo_id)
     frazes_rezultatai = [
-        {**r, "grafikai": grafikai.grafikai(r), "rakto_dalys": paslauga.rakto_aprasymas(r.get("raktas"))}
+        {**r, "rakto_dalys": paslauga.rakto_aprasymas(r.get("raktas"))}
         for r in tyrimas.rezultatai
     ]
     return render(request, "paieska/rezultatai.html", {"tyrimas": tyrimas, "frazes_rezultatai": frazes_rezultatai})

@@ -99,7 +99,7 @@ Atsidaryk http://127.0.0.1:8000. Po kodo atnaujinimo vėl paleisk `migrate`.
 
 - **Frazės**: frazių pridėjimas, trynimas ir rinkiniai.
 - **Tyrimas**: pasirenkamas rinkinys ir frazės, metodas (`bge`, `raktas_bge` – raktas taisyklėmis, `spacy_bge` – raktas spaCy NER), CPU/GPU, triukšmo filtras. Mygtukas **Įkelti** iš anksto įkelia modelį (~40 s), tada kiekviena frazė ieškoma per ~0,2 s.
-- **Rezultatai**: raktas, tarp kiek fragmentų ieškota, du grafikai ir 5 geriausi fragmentai.
+- **Rezultatai**: raktas, tarp kiek fragmentų ieškota ir 5 geriausi fragmentai.
 
 Paieškai reikia pilnų `fragmentai.jsonl` ir `vektoriai.npy` (arba `vektoriai_sample.npy`), BGE-M3 modelio ir įdiegtų `torch` bei `FlagEmbedding`. Jei jų nėra, rodomi atsitiktiniai fragmentai.
 
