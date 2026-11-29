@@ -3,7 +3,7 @@ import time
 
 import search
 from duomenys import EVAL, FRAGMENTAI_SAMPLE, VEKTORIAI_SAMPLE, nuskaityti_jsonl, nuskaityti_vektorius
-from enrich import istraukti_rakta
+from enrich import RAKTO_BUDAI
 
 FRAZES = EVAL / "frazes.jsonl"
 TEISINGI = EVAL / "teisingi.jsonl"
@@ -11,6 +11,7 @@ RAKTO_LAUKAI = ("kalbetojas", "frakcija", "metai", "menuo")
 VARIANTAI = [
     ("bge", "bge", True),
     ("raktas_bge", "raktas_bge", True),
+    ("spacy_bge", "spacy_bge", True),
 ]
 RUSYS = ("be_rakto", "su_raktu")
 
@@ -48,18 +49,35 @@ def aibe(reiksme):
     return {str(r).casefold().strip() for r in reiksme}
 
 
-def rakto_tikslumas(frazes):
+def rakto_tikslumas(frazes, istraukti):
     teisingu = 0
     klaidos = []
+    laukai = {l: {"rasta_teisingu": 0, "rasta": 0, "reikia": 0} for l in RAKTO_LAUKAI}
     for irasas in frazes:
         tikras = irasas.get("raktas") or {}
-        gautas = istraukti_rakta(irasas["fraze"])
-        sutampa = all(aibe(tikras.get(l)) == aibe(gautas.get(l)) for l in RAKTO_LAUKAI)
-        if sutampa:
+        gautas = istraukti(irasas["fraze"])
+        for l in RAKTO_LAUKAI:
+            a, b = aibe(tikras.get(l)), aibe(gautas.get(l))
+            laukai[l]["rasta_teisingu"] += len(a & b)
+            laukai[l]["rasta"] += len(b)
+            laukai[l]["reikia"] += len(a)
+        if all(aibe(tikras.get(l)) == aibe(gautas.get(l)) for l in RAKTO_LAUKAI):
             teisingu += 1
         else:
             klaidos.append((irasas["id"], irasas["fraze"], tikras, gautas))
-    return teisingu, len(frazes), klaidos
+    return teisingu, len(frazes), laukai, klaidos
+
+
+def spausdinti_rakta(pavadinimas, teisingu, is_viso, laukai, klaidos):
+    print(f"Rakto ištraukimas ({pavadinimas}): {teisingu}/{is_viso} frazių teisingai")
+    for l, s in laukai.items():
+        if s["reikia"]:
+            p = f"{s['rasta_teisingu'] / s['rasta']:.2f}" if s["rasta"] else "  – "
+            r = s["rasta_teisingu"] / s["reikia"]
+            print(f"  {l:10} precision {p}  recall {r:.2f} ({s['rasta_teisingu']}/{s['reikia']})")
+    for id, fraze, tikras, gautas in klaidos:
+        print(f"  {id:>3} {fraze} | tikėtasi {tikras} | gauta {gautas}")
+    print()
 
 
 def ivertinti(frazes, teisingi, fragmentai, vektoriai, modelis, k=5):
@@ -136,7 +154,5 @@ if __name__ == "__main__":
     if args.detaliai:
         spausdinti_frazes(frazes, rezultatai)
 
-    teisingu, is_viso, klaidos = rakto_tikslumas(frazes)
-    print(f"Rakto ištraukimas: {teisingu}/{is_viso} frazių teisingai")
-    for id, fraze, tikras, gautas in klaidos:
-        print(f"  {id:>3} {fraze} | tikėtasi {tikras} | gauta {gautas}")
+    for metodas, istraukti in RAKTO_BUDAI.items():
+        spausdinti_rakta(metodas, *rakto_tikslumas(frazes, istraukti))

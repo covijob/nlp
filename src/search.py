@@ -1,7 +1,7 @@
 import numpy as np
 from duomenys import BGE_M3
 
-METODAI = ["bge", "raktas_bge"]
+METODAI = ["bge", "raktas_bge", "spacy_bge"]
 
 
 def ikelti_modeli(irenginys="cpu"):
@@ -76,7 +76,7 @@ def atrinkti_fragmentus(fraze, metodas, fragmentai, be_triuksmo=None):
     """
     visi = list(range(len(fragmentai)))
     if be_triuksmo is None:
-        be_triuksmo = metodas == "raktas_bge"
+        be_triuksmo = metodas != "bge"
 
     if metodas == "bge":
         # paprasta paieška: rakto nėra, todėl filtruoti galima tik triukšmą
@@ -84,11 +84,10 @@ def atrinkti_fragmentus(fraze, metodas, fragmentai, be_triuksmo=None):
         if not be_triuksmo:
             return visi, raktas, False
     else:
-        # metodas == "raktas_bge"
-        from enrich import istraukti_rakta
+        from enrich import RAKTO_BUDAI
 
         # iš frazės ištraukiame raktą (kalbėtojas, frakcija, metai, mėnuo); jis gali būti tuščias
-        raktas = istraukti_rakta(fraze)
+        raktas = RAKTO_BUDAI[metodas](fraze)
 
     # paliekame tik fragmentus, atitinkančius raktą (ir ne triukšmą, jei be_triuksmo)
     atrinkti = filtruoti(fragmentai, raktas, be_triuksmo)

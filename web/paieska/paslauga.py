@@ -70,7 +70,9 @@ def istraukti_rakta(fraze):
 def pakrauti(irenginys):
     pradzia = time.perf_counter()
     duomenys()
-    rakto_modulis()
+    modulis = rakto_modulis()
+    if modulis:
+        modulis.ner_modelis()
     m = modelis(irenginys)
     if m:
         ieskoti_frazes("Seimo posėdis", "raktas_bge", irenginys, True)
@@ -121,7 +123,7 @@ def modelis(irenginys):
 
 
 def rakto_pastaba(metodas, raktas, kandidatu, is_viso):
-    if metodas != "raktas_bge":
+    if metodas == "bge":
         return None
     if not raktas:
         return "Frazėje rakto nerasta, ieškota tik pagal prasmę."

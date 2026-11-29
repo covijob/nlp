@@ -98,7 +98,7 @@ python manage.py runserver
 Atsidaryk http://127.0.0.1:8000. Po kodo atnaujinimo vėl paleisk `migrate`.
 
 - **Frazės**: frazių pridėjimas, trynimas ir rinkiniai.
-- **Tyrimas**: pasirenkamas rinkinys ir frazės, metodas (`bge` arba `raktas_bge`), CPU/GPU, triukšmo filtras. Mygtukas **Įkelti** iš anksto įkelia modelį (~40 s), tada kiekviena frazė ieškoma per ~0,2 s.
+- **Tyrimas**: pasirenkamas rinkinys ir frazės, metodas (`bge`, `raktas_bge` – raktas taisyklėmis, `spacy_bge` – raktas spaCy NER), CPU/GPU, triukšmo filtras. Mygtukas **Įkelti** iš anksto įkelia modelį (~40 s), tada kiekviena frazė ieškoma per ~0,2 s.
 - **Rezultatai**: raktas, tarp kiek fragmentų ieškota, du grafikai ir 5 geriausi fragmentai.
 
 Paieškai reikia pilnų `fragmentai.jsonl` ir `vektoriai.npy` (arba `vektoriai_sample.npy`), BGE-M3 modelio ir įdiegtų `torch` bei `FlagEmbedding`. Jei jų nėra, rodomi atsitiktiniai fragmentai.
@@ -110,7 +110,7 @@ python src/vektoriai.py --sample --irenginys cuda
 python src/evaluate.py --irenginys cuda --detaliai
 ```
 
-`eval/frazes.jsonl` turi 30 frazių (13 be rakto, 17 su raktu), `eval/teisingi.jsonl` – teisingų fragmentų id iš `fragmentai_sample.jsonl`, todėl vertinama ant sample. Spausdinama P@5, hit@5 (ar bent vienas teisingas top-5), MRR ir laikas frazei dviem metodams `bge` ir `raktas_bge`, abu be triukšmo. Pabaigoje – kiek frazių raktas ištrauktas teisingai. Be GPU naudok `--irenginys cpu`.
+`eval/frazes.jsonl` turi 30 frazių (13 be rakto, 17 su raktu), `eval/teisingi.jsonl` – teisingų fragmentų id iš `fragmentai_sample.jsonl`, todėl vertinama ant sample. Spausdinama P@5, hit@5 (ar bent vienas teisingas top-5), MRR ir laikas frazei trims metodams `bge`, `raktas_bge` ir `spacy_bge`, visi be triukšmo. Pabaigoje – rakto ištraukimo tikslumas taisyklėmis ir spaCy NER (visas raktas, precision ir recall pagal laukus). Be GPU naudok `--irenginys cpu`.
 
 ## Aplankai
 

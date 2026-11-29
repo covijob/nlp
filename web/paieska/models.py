@@ -1,6 +1,10 @@
 from django.db import models
 
-METODAI = [("bge", "Tik BGE-M3"), ("raktas_bge", "Raktas + BGE-M3")]
+METODAI = [
+    ("bge", "Tik BGE-M3"),
+    ("raktas_bge", "Raktas (taisyklės) + BGE-M3"),
+    ("spacy_bge", "Raktas (spaCy NER) + BGE-M3"),
+]
 IRENGINIAI = [("cpu", "CPU"), ("cuda", "GPU")]
 
 

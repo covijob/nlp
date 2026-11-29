@@ -203,6 +203,45 @@ def rasti_frakcija(fraze):
     return sorted(rasti)
 
 
+MENESIU_LEMOS = {
+    "sausis": 1, "vasaris": 2, "kovas": 3, "balandis": 4, "gegužė": 5, "birželis": 6,
+    "liepa": 7, "rugpjūtis": 8, "rugsėjis": 9, "spalis": 10, "lapkritis": 11, "gruodis": 12,
+}
+
+_ner = None
+
+
+def ner_modelis():
+    global _ner
+    if _ner is None:
+        _ner = spacy.load("lt_core_news_md")
+    return _ner
+
+
+def istraukti_rakta_spacy(fraze):
+    raktas = {}
+    kalbetojai = set()
+    frakcijos = set()
+    for esybe in ner_modelis()(fraze).ents:
+        if esybe.label_ == "PERSON":
+            for zodis in esybe:
+                kalbetojai |= PAVARDES.get(zodis.lemma_.lower(), set())
+                kalbetojai |= PAVARDES.get(zodis.text.lower(), set())
+        elif esybe.label_ == "ORG":
+            frakcijos |= set(rasti_frakcija(esybe.text))
+        elif esybe.label_ == "TIME":
+            for zodis in esybe:
+                if zodis.text.isdigit() and len(zodis.text) == 4:
+                    raktas["metai"] = int(zodis.text)
+                if zodis.lemma_.lower() in MENESIU_LEMOS:
+                    raktas["menuo"] = MENESIU_LEMOS[zodis.lemma_.lower()]
+    if kalbetojai:
+        raktas["kalbetojas"] = sorted(kalbetojai)
+    if frakcijos:
+        raktas["frakcija"] = sorted(frakcijos)
+    return raktas
+
+
 def istraukti_rakta(fraze):
     raktas = {}
 
@@ -221,5 +260,8 @@ def istraukti_rakta(fraze):
     frakcija = rasti_frakcija(fraze)
     if frakcija:
         raktas["frakcija"] = frakcija
-    
+
     return raktas
+
+
+RAKTO_BUDAI = {"raktas_bge": istraukti_rakta, "spacy_bge": istraukti_rakta_spacy}
