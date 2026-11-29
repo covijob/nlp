@@ -9,8 +9,7 @@ FRAZES = EVAL / "frazes.jsonl"
 TEISINGI = EVAL / "teisingi.jsonl"
 RAKTO_LAUKAI = ("kalbetojas", "frakcija", "metai", "menuo")
 VARIANTAI = [
-    ("bge", "bge", False),
-    ("bge + be triukšmo", "bge", True),
+    ("bge", "bge", True),
     ("raktas_bge", "raktas_bge", True),
 ]
 RUSYS = ("be_rakto", "su_raktu")

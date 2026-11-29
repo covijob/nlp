@@ -110,7 +110,7 @@ python src/vektoriai.py --sample --irenginys cuda
 python src/evaluate.py --irenginys cuda --detaliai
 ```
 
-`eval/frazes.jsonl` turi 30 frazių (13 be rakto, 17 su raktu), `eval/teisingi.jsonl` – teisingų fragmentų id iš `fragmentai_sample.jsonl`, todėl vertinama ant sample. Spausdinama P@5, hit@5 (ar bent vienas teisingas top-5), MRR ir laikas frazei trims variantams: `bge`, `bge` be triukšmo ir `raktas_bge`. Pabaigoje – kiek frazių raktas ištrauktas teisingai. Be GPU naudok `--irenginys cpu`.
+`eval/frazes.jsonl` turi 30 frazių (13 be rakto, 17 su raktu), `eval/teisingi.jsonl` – teisingų fragmentų id iš `fragmentai_sample.jsonl`, todėl vertinama ant sample. Spausdinama P@5, hit@5 (ar bent vienas teisingas top-5), MRR ir laikas frazei dviem metodams `bge` ir `raktas_bge`, abu be triukšmo. Pabaigoje – kiek frazių raktas ištrauktas teisingai. Be GPU naudok `--irenginys cpu`.
 
 ## Aplankai
 
